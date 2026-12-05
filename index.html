@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html, body { margin:0; height:100%; background:#fbfbfc; }
+  html, body { margin:0; height:100%; background:#fbfbfc; overscroll-behavior:none; } /* 당겨서 새로고침 막기 (앱 설정 > 앱 새로고침) */
   /* 앱(Apps Script)을 화면 가득. 위 안내 줄은 다른 사이트 안에 띄우면 나오지 않는다 */
   iframe { position:fixed; inset:0; width:100%; height:100%; border:0; }
   .wait { position:fixed; inset:0; display:grid; place-items:center; font:15px/1.6 Pretendard, 'Malgun Gothic', system-ui, sans-serif; color:#7d8390; text-align:center; }
@@ -37,6 +37,7 @@
   // 앱이 뜨면 'bible-ready' 를 보낸다 (App.html 끝)
   window.addEventListener('message', function (event) {
     if (event.data === 'bible-ready') { ready = true; help.hidden = true; }
+    if (event.data === 'bible-reload') location.reload(); // 앱 설정 > 앱 새로고침
   });
   // 느리면 아래에 '바로 열기' 줄을, 그래도 안 뜨면 (로그인이 막힌 경우) 원래 주소로 넘긴다
   setTimeout(function () { if (!ready) help.hidden = false; }, 8000);
