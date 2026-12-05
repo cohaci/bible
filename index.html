@@ -13,28 +13,33 @@
   /* 앱(Apps Script)을 화면 가득. 위 안내 줄은 다른 사이트 안에 띄우면 나오지 않는다 */
   iframe { position:fixed; inset:0; width:100%; height:100%; border:0; }
   .wait { position:fixed; inset:0; display:grid; place-items:center; font:15px/1.6 Pretendard, 'Malgun Gothic', system-ui, sans-serif; color:#7d8390; text-align:center; }
-  .wait a { display:inline-block; margin-top:12px; padding:10px 16px; border-radius:10px; background:#a3182f; color:#fff; text-decoration:none; }
-  .wait a[hidden] { display:none; }
+  /* 앱이 안 뜰 때 앱 위 아래쪽에 띄우는 줄 */
+  .help { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:1; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:12px; background:#26221b; color:#faf7f0; font:14px/1.5 Pretendard, 'Malgun Gothic', system-ui, sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.2); }
+  .help[hidden] { display:none; }
+  .help span { flex:1; }
+  .help a { flex:none; padding:8px 14px; border-radius:8px; background:#a3182f; color:#fff; text-decoration:none; font-weight:600; }
   @media (prefers-color-scheme: dark) { html, body { background:#1c1d21; } .wait { color:#8b919b; } }
 </style>
 </head>
 <body>
-<div class="wait"><div>불러오는 중<br><a id="open" href="#" hidden>바로 열기</a></div></div>
+<div class="wait">불러오는 중</div>
+<div class="help" id="help" hidden><span>앱이 열리지 않으면 원래 주소로 엽니다.</span><a id="open" href="#">바로 열기</a></div>
 <iframe id="app" title="Bible" allow="clipboard-read; clipboard-write; fullscreen; autoplay; screen-wake-lock"></iframe>
 <script>
   // 앱 주소: clasp deploy -i 로 바꾸는 배포 (주소가 바뀌지 않는다)
   var APP = 'https://script.google.com/macros/s/AKfycbzlmPl6E7otrVEftgytuhRYe8jI7EdL-DNJtxNqPez9bNenIcxlfo0IjNKhFt0iRui6qQ/exec';
   var frame = document.getElementById('app');
   var open = document.getElementById('open');
+  var help = document.getElementById('help');
   var ready = false;
   open.href = APP;
   frame.src = APP;
   // 앱이 뜨면 'bible-ready' 를 보낸다 (App.html 끝)
   window.addEventListener('message', function (event) {
-    if (event.data === 'bible-ready') ready = true;
+    if (event.data === 'bible-ready') { ready = true; help.hidden = true; }
   });
-  // 느리면 '바로 열기' 단추를, 그래도 안 뜨면 (로그인이 막힌 경우) 원래 주소로 넘긴다
-  setTimeout(function () { if (!ready) open.hidden = false; }, 8000);
+  // 느리면 아래에 '바로 열기' 줄을, 그래도 안 뜨면 (로그인이 막힌 경우) 원래 주소로 넘긴다
+  setTimeout(function () { if (!ready) help.hidden = false; }, 8000);
   setTimeout(function () { if (!ready) location.replace(APP); }, 20000);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
