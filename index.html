@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bible</title>
-<meta name="theme-color" content="#fbfbfc">
+<!-- 설치한 앱의 제목 줄 색. 기기가 다크 모드면 창 단추가 흰색이라 어두운 줄이어야 보인다 -->
+<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +17,8 @@
   .wait { position:fixed; inset:0; display:grid; place-items:center; font:15px/1.6 Pretendard, 'Malgun Gothic', system-ui, sans-serif; color:#7d8390; text-align:center; }
   /* 앱이 안 뜰 때 앱 위 아래쪽에 띄우는 줄 */
   .help { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:1; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:12px; background:#26221b; color:#faf7f0; font:14px/1.5 Pretendard, 'Malgun Gothic', system-ui, sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.2); }
-  .help[hidden] { display:none; }
+  .help[hidden], .wait[hidden] { display:none; }
+  @media print { .wait, .help { display:none; } } /* 앱 뒤의 안내 글이 인쇄에 비치지 않게 */
   .help span { flex:1; }
   .help a { flex:none; padding:8px 14px; border-radius:8px; background:#a3182f; color:#fff; text-decoration:none; font-weight:600; }
   @media (prefers-color-scheme: dark) { html, body { background:#1c1d21; } .wait { color:#8b919b; } }
@@ -36,7 +39,7 @@
   frame.src = APP;
   // 앱이 뜨면 'bible-ready' 를 보낸다 (App.html 끝)
   window.addEventListener('message', function (event) {
-    if (event.data === 'bible-ready') { ready = true; help.hidden = true; }
+    if (event.data === 'bible-ready') { ready = true; help.hidden = true; document.querySelector('.wait').hidden = true; }
     if (event.data === 'bible-reload') location.reload(); // 앱 설정 > 앱 새로고침
   });
   // 느리면 아래에 '바로 열기' 줄을, 그래도 안 뜨면 (로그인이 막힌 경우) 원래 주소로 넘긴다
