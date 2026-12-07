@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bible</title>
-<!-- 설치한 앱의 제목 줄 색. 기기가 다크 모드면 창 단추가 흰색이라 어두운 줄이어야 보인다 -->
+<!-- 설치한 앱의 제목 줄 색. 앱이 뜨기 전 기본값이고, 뜬 뒤에는 앱 테마를 따른다.
+     창 단추 색은 기기의 밝음·다크를 따르므로, 테마가 기기와 반대면 배경색 대신 포인트색을 쓴다 -->
 <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -35,12 +36,23 @@
   var open = document.getElementById('open');
   var help = document.getElementById('help');
   var ready = false;
+  // 제목 줄을 앱 테마에 맞춘다. 지난번 색을 기억해 두고 열자마자 칠한다
+  function paint(theme) {
+    var hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+    if (!theme || !hex.test(theme.bg) || !hex.test(theme.accent)) return;
+    var metas = document.querySelectorAll('meta[name="theme-color"]'); // 순서: 기기가 밝을 때, 다크일 때
+    metas[0].content = theme.dark ? theme.accent : theme.bg;
+    metas[1].content = theme.dark ? theme.bg : theme.accent;
+    try { localStorage.setItem('bible-theme', JSON.stringify(theme)); } catch (e) { /* 이번만 */ }
+  }
+  try { paint(JSON.parse(localStorage.getItem('bible-theme'))); } catch (e) { /* 기본색 */ }
   open.href = APP;
   frame.src = APP;
   // 앱이 뜨면 'bible-ready' 를 보낸다 (App.html 끝)
   window.addEventListener('message', function (event) {
     if (event.data === 'bible-ready') { ready = true; help.hidden = true; document.querySelector('.wait').hidden = true; }
     if (event.data === 'bible-reload') location.reload(); // 앱 설정 > 앱 새로고침
+    if (event.data && event.data.bibleTheme) paint(event.data.bibleTheme);
   });
   // 느리면 아래에 '바로 열기' 줄을, 그래도 안 뜨면 (로그인이 막힌 경우) 원래 주소로 넘긴다
   setTimeout(function () { if (!ready) help.hidden = false; }, 8000);
